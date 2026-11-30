@@ -13,12 +13,12 @@
       "gflops": 124.302204928,
       "latency_ms": 14.166189999996277,
       "fps": 70.59061046055875,
-      "ckpt_mb": null,
-      "test_rmse": 4.2356822767129,
+      "ckpt_mb": 93.42805194854736,
+      "test_rmse": 3.9668632380010744,
       "train_gpu": "A100",
       "epochs_run": 20,
-      "epoch_time_mean_s": 119.6543175863499,
-      "peak_vram_gb": 26.47022247314453
+      "epoch_time_mean_s": 120.97895513869994,
+      "peak_vram_gb": 6.890464782714844
     },
     "m2_lidar": {
       "label": "M2 LiDAR",
@@ -43,12 +43,12 @@
       "gflops": 125.699301376,
       "latency_ms": 18.551073000016913,
       "fps": 53.90523771854535,
-      "ckpt_mb": null,
-      "test_rmse": 2.5237751904632852,
+      "ckpt_mb": 93.45451259613037,
+      "test_rmse": 1.9527509216531103,
       "train_gpu": "A100",
-      "epochs_run": 20,
-      "epoch_time_mean_s": 123.09070155660001,
-      "peak_vram_gb": 27.042587757110596
+      "epochs_run": 19,
+      "epoch_time_mean_s": 125.56945416589478,
+      "peak_vram_gb": 7.003784656524658
     },
     "m4_conf": {
       "label": "M4 Conf",
