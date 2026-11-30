@@ -1,0 +1,69 @@
+{
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "torch": "2.11.0+cu130",
+  "torchvision": "0.26.0+cu130",
+  "cuda": "13.0",
+  "input_shape": "1x3x352x1216 + 1x2x352x1216",
+  "models": {
+    "m1_rgb": {
+      "label": "M1 RGB",
+      "total_params": 24451585,
+      "trainable_params": 24451585,
+      "gmacs": 62.151102464,
+      "gflops": 124.302204928,
+      "latency_ms": 14.166189999996277,
+      "fps": 70.59061046055875,
+      "ckpt_mb": null,
+      "test_rmse": 4.2356822767129,
+      "train_gpu": "A100",
+      "epochs_run": 20,
+      "epoch_time_mean_s": 119.6543175863499,
+      "peak_vram_gb": 26.47022247314453
+    },
+    "m2_lidar": {
+      "label": "M2 LiDAR",
+      "total_params": 24448449,
+      "trainable_params": 24448449,
+      "gmacs": 61.815525376,
+      "gflops": 123.631050752,
+      "latency_ms": 15.9514869999839,
+      "fps": 62.69008024148528,
+      "ckpt_mb": 93.41608905792236,
+      "test_rmse": 1.9823781218573047,
+      "train_gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "epochs_run": 16,
+      "epoch_time_mean_s": 191.9796704937496,
+      "peak_vram_gb": 3.8091654777526855
+    },
+    "m3_split": {
+      "label": "M3 Split",
+      "total_params": 24457985,
+      "trainable_params": 24457985,
+      "gmacs": 62.849650688,
+      "gflops": 125.699301376,
+      "latency_ms": 18.551073000016913,
+      "fps": 53.90523771854535,
+      "ckpt_mb": null,
+      "test_rmse": 2.5237751904632852,
+      "train_gpu": "A100",
+      "epochs_run": 20,
+      "epoch_time_mean_s": 123.09070155660001,
+      "peak_vram_gb": 27.042587757110596
+    },
+    "m4_conf": {
+      "label": "M4 Conf",
+      "total_params": 48909508,
+      "trainable_params": 48909508,
+      "gmacs": 125.000753152,
+      "gflops": 250.001506304,
+      "latency_ms": 31.086991999982274,
+      "fps": 32.16779545607276,
+      "ckpt_mb": 186.87724018096924,
+      "test_rmse": 2.5986201317820945,
+      "train_gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "epochs_run": 15,
+      "epoch_time_mean_s": 305.9877061133335,
+      "peak_vram_gb": 7.406235218048096
+    }
+  }
+}

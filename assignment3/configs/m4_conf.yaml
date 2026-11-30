@@ -1,0 +1,42 @@
+run_id: eff40_352x1216_s666
+seed: 666
+
+data:
+  data_dir: data/processed
+  splits_dir: splits
+  height: 352
+  width: 1216
+  max_depth: 80.0
+  batch_size: 8    # x grad_accum 5 = effective bs 40
+  num_workers: 4
+  pin_memory: true
+  cache_npy: false
+
+model:
+  name: m4_conf
+  encoder: resnet34
+  pretrained: true
+  skip_channels: [64, 64, 128, 256, 512]
+  num_out: 2
+
+loss:
+  name: m4_multi
+  lambda_d1: 0.5
+  lambda_d2: 0.5
+
+train:
+  epochs: 20
+  grad_accum: 5
+  optimizer: adamw
+  lr: 0.0002
+  encoder_lr_scale: 0.1
+  weight_decay: 0.0001
+  scheduler: cosine
+  amp: true
+  early_stopping_patience: 5
+  save_best_by: val_rmse
+  max_batches: 0
+
+output:
+  checkpoints_dir: checkpoints
+  results_dir: results

@@ -39,8 +39,15 @@ def n_valid(d):
     return d.get("n_valid", d.get("total_valid ", d.get("total_valid", 0)))
 
 
+def build_model_from_cfg(cfg):
+    name = cfg["model"]["name"]
+    if name == "m3_split":
+        return importlib.import_module("src.models.m3_early").build_m3_split(cfg)
+    return importlib.import_module(f"src.models.{name}").build_model(cfg)
+
+
 @torch.inference_mode()
-def evaluate_one(ckpt_path, cfg_path, split, device, save_preds=0, data_dir=None):
+def evaluate_one(ckpt_path, cfg_path, split, device, save_preds=0, data_dir=None, batch_size=None):
     ckpt_path = Path(ckpt_path)
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     cfg = load_cfg(ckpt, ckpt_path, cfg_path)
@@ -49,11 +56,16 @@ def evaluate_one(ckpt_path, cfg_path, split, device, save_preds=0, data_dir=None
     max_depth = float(cfg.get("data", {}).get("max_depth", 80.0))
     use_amp = bool(cfg.get("train", {}).get("amp", True)) and device.type == "cuda"
 
-    model = importlib.import_module(f"src.models.{cfg['model']['name']}").build_model(cfg).to(device).eval()
+    model = build_model_from_cfg(cfg).to(device).eval()
     load_weights(model, ckpt)
 
     root = Path(data_dir or cfg["data"]["data_dir"])
-    dataset = KittiDepthDataset(root / split, root, split, Transform(), batch_size=cfg["data"]["batch_size"], seed=cfg.get("seed", 42))
+    if not (root / split).exists():
+        fallback = Path(__file__).resolve().parent.parent / "data/processed"
+        if (fallback / split).exists():
+            root = fallback
+    bs = batch_size or cfg["data"]["batch_size"]
+    dataset = KittiDepthDataset(root / split, root, split, Transform(), batch_size=bs, seed=cfg.get("seed", 42))
 
     metric = Metric(max_depth=max_depth, by_range=True)
     preds, saved, n_images = [], 0, 0
@@ -127,10 +139,11 @@ def main():
     p.add_argument("--split", choices=["val", "test"], default="test")
     p.add_argument("--save-preds", type=int, nargs="?", const=-1, default=0)
     p.add_argument("--data-dir", default=None)
+    p.add_argument("--batch-size", type=int, default=None)
     args = p.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     for c in args.ckpt:
-        evaluate_one(c, args.config, args.split, device, args.save_preds, args.data_dir)
+        evaluate_one(c, args.config, args.split, device, args.save_preds, args.data_dir, args.batch_size)
 
 
 if __name__ == "__main__":

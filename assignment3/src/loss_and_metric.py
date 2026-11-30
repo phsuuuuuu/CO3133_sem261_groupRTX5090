@@ -6,23 +6,26 @@ def  _valid(pred, gt):
     g = torch.masked_select(gt,  mask)
     #1D array  as output
     return p, g
-###Loss  function
-#rgb: mae
-def m1_loss(pred,  gt):
-    p, g = _valid(pred,  gt)
-    return ((p-g)**2).mean().sqrt()
+###Loss function
+def _rmse(pred, gt):
+    p, g = _valid(pred, gt)
+    return ((p - g) ** 2).mean().sqrt()
 
-#depth: rmse
-def m2_loss(pred,  gt):
-    p, g = _valid(pred,  gt)
-    return ((p-g)**2).mean().sqrt()
+# all models use masked rmse on gt > 0
+def m1_loss(pred, gt):
+    p = pred["d"] if isinstance(pred, dict) else pred
+    return _rmse(p, gt)
 
-#early fusion: w1*mae + w2*rmse
-def m3_loss(pred, gt,w1=1,w2=1):
-    p, g = _valid(pred,  gt)
-    return ((p-g)**2).mean().sqrt()
+def m2_loss(pred, gt):
+    p = pred["d"] if isinstance(pred, dict) else pred
+    return _rmse(p, gt)
 
-#custom fusion: #TODO Thanh does it bro
+def m3_loss(pred, gt):
+    p = pred["d"] if isinstance(pred, dict) else pred
+    return _rmse(p, gt)
+
+def m4_loss(out, gt, lam1=0.5, lam2=0.5):
+    return _rmse(out["d"], gt) + lam1 * _rmse(out["d1"], gt) + lam2 * _rmse(out["d2"], gt)
 
 ###Metric:
 class Metric:

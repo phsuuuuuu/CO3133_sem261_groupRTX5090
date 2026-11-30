@@ -29,8 +29,10 @@ python -m src.evaluate --ckpt checkpoints/m2_lidar_base_352x1216_s42/best.pt --s
 - Checkpoints (`.pt`) are excluded from Git (stored on Google Drive); `best.pt` = lowest `val_rmse`, logs in `checkpoints/<run>/log.csv`, test metrics in `results/`.
 
 ## Preliminary Results (M2 Draft, Validation `best.pt`)
-| Model | Epochs (Best) | Val RMSE (m) | Val MAE (m) | Test RMSE / MAE (m) |
-|---|---:|---:|---:|---:|
-| M1 RGB-only | 20 (15) | 2.833 | 1.152 | Pending |
-| M2 LiDAR-only | 16 (10) | **0.927** | **0.308** | 1.982 / 0.494 |
-| M3 Early fusion (split stem) | 20 (15) | 1.204 | 0.447 | Pending |
+| Model | Params | Epochs (Best) | Train Loss (m) | Val RMSE (m) | Val MAE (m) |
+|---|---:|---:|---:|---:|---:|
+| M1 RGB-only | 24.45M | 20 (15) | 1.123 | 2.833 | 1.152 |
+| M2 LiDAR-only | 24.45M | 16 (10) | 0.845 | **0.927** | **0.308** |
+| M3 Early fusion (split stem) | 24.46M | 20 (15) | 0.879 | 1.204 | 0.447 |
+
+- Local M2 test check (`val_selection_cropped`, 1,000 pairs): RMSE `1.982 m`, MAE `0.494 m` (`results/m2_lidar_base_352x1216_s42/metrics_test.json`). Unified test evaluation across all models (M1–M4) will be reported in M3 Final.

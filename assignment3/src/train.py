@@ -9,11 +9,23 @@ import yaml
 
 from src.cost import TrainingTimer
 from src.data_and_transform import Transform, KittiDepthDataset
-from src.loss_and_metric import m1_loss, m2_loss, m3_loss, Metric
-from src.models import m1_rgb, m2_lidar, m3_early
+from src.loss_and_metric import m1_loss, m2_loss, m3_loss, m4_loss, Metric
+from src.models import m1_rgb, m2_lidar, m3_early, m4_conf
 
-MODELS = {"m1_rgb": m1_rgb.build_model, "m2_lidar": m2_lidar.build_model, "m3_early": m3_early.build_model}
-LOSSES = {"m1_rgb": m1_loss, "m2_lidar": m2_loss, "m3_early": m3_loss}
+MODELS = {
+    "m1_rgb": m1_rgb.build_model,
+    "m2_lidar": m2_lidar.build_model,
+    "m3_early": m3_early.build_model,
+    "m3_split": m3_early.build_m3_split,
+    "m4_conf": m4_conf.build_model,
+}
+LOSSES = {
+    "m1_rgb": m1_loss,
+    "m2_lidar": m2_loss,
+    "m3_early": m3_loss,
+    "m3_split": m3_loss,
+    "m4_conf": m4_loss,
+}
 #1 Set up
 def load_cfg(path):
     with open(path) as f:
@@ -47,16 +59,28 @@ def build_model(cfg):
     return MODELS[cfg["model"]["name"]](cfg)    
 
 def build_loss(cfg):
-    return LOSSES[cfg["model"]["name"]]
+    fn = LOSSES[cfg["model"]["name"]]
+    if cfg["model"]["name"] == "m4_conf":
+        lcfg = cfg.get("loss", {})
+        lam1 = lcfg.get("lambda_d1", 0.5)
+        lam2 = lcfg.get("lambda_d2", 0.5)
+        return lambda out, gt: fn(out, gt, lam1=lam1, lam2=lam2)
+    return fn
 
-def build_optimizer(model,cfg):
+def build_optimizer(model, cfg):
     train = cfg["train"]
-    lr  = train["lr"]
+    lr = train["lr"]
+    if hasattr(model, "enc1"):    # m4 dual-branch
+        enc = list(model.enc1.parameters()) + list(model.enc2.parameters())
+        dec = list(model.dec1.parameters()) + list(model.dec2.parameters())
+    else:
+        enc = model.encoder.parameters()
+        dec = model.decoder.parameters()
 
     # AdamW: encoder lr = 0.1 x decoder lr
     optimizer = torch.optim.AdamW([
-        {"params": model.encoder.parameters(), "lr": lr * train["encoder_lr_scale"]},
-        {"params": model.decoder.parameters(), "lr": lr},
+        {"params": enc, "lr": lr * train["encoder_lr_scale"]},
+        {"params": dec, "lr": lr},
     ], weight_decay=train["weight_decay"])
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=train["epochs"])
     return optimizer, scheduler
@@ -78,26 +102,32 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)
 
 #3  one  epoch
-def train_one_epoch(model, data, loss_fn, optimizer, scaler, device, use_amp, max_batches=0):
+def train_one_epoch(model, data, loss_fn, optimizer, scaler, device, use_amp, max_batches=0, grad_accum=1):
     model.train()
     total_loss, n = 0.0, 0
+    optimizer.zero_grad()
     for i, batch in enumerate(data.get_batch()):
-        if max_batches and i >= max_batches:  break
+        if max_batches and i >= max_batches: break
         rgb = batch["rgb"].to(device)
         lidar = batch["lidar"].to(device)
-        gt =  batch["gt"].to(device)
+        gt = batch["gt"].to(device)
 
-        optimizer.zero_grad()
         with torch.autocast(device_type=device.type, enabled=use_amp):
-            out  = model(rgb, lidar)
-            loss = loss_fn(out["d"], gt)
-        scaler.scale(loss).backward()    # loss x big number -> backward
-        scaler.step(optimizer)    # grads / big number -> optimizer step
-        scaler.update()    # adjust the big number for next batch
+            out = model(rgb, lidar)
+            loss = loss_fn(out, gt)
+        scaler.scale(loss / grad_accum).backward()
+        if (i + 1) % grad_accum == 0:
+            scaler.step(optimizer)
+            scaler.update()
+            optimizer.zero_grad()
 
         total_loss += loss.item()
-        n +=  1
-    return total_loss/max(n,1)
+        n += 1
+    if n % grad_accum != 0:    # flush leftover grads
+        scaler.step(optimizer)
+        scaler.update()
+        optimizer.zero_grad()
+    return total_loss / max(n, 1)
 
 @torch.no_grad()
 def validate(model, data, device, use_amp, max_depth, max_batches=0):
@@ -126,12 +156,13 @@ def train_n_epochs(model, train_data, val_data, loss_fn, optimizer, scheduler, s
         start_epoch, best_rmse, bad_epochs = load_checkpoint(last_path, model, optimizer, scheduler, scaler, device)
         print(f"resume from epoch {start_epoch}")
 
+    grad_accum = train.get("grad_accum", 1)
     for epoch in range(start_epoch, train["epochs"]):
         if device.type == "cuda": torch.cuda.reset_peak_memory_stats(device)
         lr = optimizer.param_groups[1]["lr"]    # decoder lr used this epoch
 
         with TrainingTimer(device) as timer:
-            train_loss = train_one_epoch(model, train_data, loss_fn, optimizer, scaler, device, use_amp, max_batches)
+            train_loss = train_one_epoch(model, train_data, loss_fn, optimizer, scaler, device, use_amp, max_batches, grad_accum)
             val = validate(model, val_data, device, use_amp, max_depth, max_batches)
         scheduler.step()
         peak_mem = torch.cuda.max_memory_allocated(device) / 1024**3 if device.type == "cuda" else 0.0    # GB
