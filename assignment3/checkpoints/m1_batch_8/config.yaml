@@ -1,5 +1,5 @@
 data:
-  batch_size: 40
+  batch_size: 8
   cache: true
   data_dir: /content/kitti
   max_depth: 80.0

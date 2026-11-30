@@ -15,14 +15,12 @@ from src.models import m1_rgb, m2_lidar, m3_early, m4_conf
 MODELS = {
     "m1_rgb": m1_rgb.build_model,
     "m2_lidar": m2_lidar.build_model,
-    "m3_early": m3_early.build_model,
     "m3_split": m3_early.build_m3_split,
     "m4_conf": m4_conf.build_model,
 }
 LOSSES = {
     "m1_rgb": m1_loss,
     "m2_lidar": m2_loss,
-    "m3_early": m3_loss,
     "m3_split": m3_loss,
     "m4_conf": m4_loss,
 }
