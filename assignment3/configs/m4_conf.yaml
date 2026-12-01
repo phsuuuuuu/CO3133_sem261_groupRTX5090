@@ -1,4 +1,4 @@
-run_id: eff40_352x1216_s666
+run_id: bs8_352x1216_s666
 seed: 666
 
 data:
@@ -7,7 +7,7 @@ data:
   height: 352
   width: 1216
   max_depth: 80.0
-  batch_size: 8    # x grad_accum 5 = effective bs 40
+  batch_size: 8    # x grad_accum 1 = effective bs 8
   num_workers: 4
   pin_memory: true
   cache_npy: false
@@ -26,7 +26,7 @@ loss:
 
 train:
   epochs: 20
-  grad_accum: 5
+  grad_accum: 1
   optimizer: adamw
   lr: 0.0002
   encoder_lr_scale: 0.1
