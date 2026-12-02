@@ -431,3 +431,47 @@
 - **Student verification:** Checked values against log.csv and the EDA CSVs, and viewed the page in the browser.
 - **Affected files/sections:** docs/assignment3/m2.html
 - **Responsible member:** Dang Thanh Phu
+
+  ### Entry A3-11
+
+- **Tool:** Claude Code (Anthropic, Claude Opus 5.5)
+- **Used by:** Dang Thanh Phu
+- **Task:** A3 M2 — Slide deck review and E1a removal (Part B)
+- **Prompt summary:** Asked to make the experimental-design slide clearer, remove the dropped E1a ablation from the Canva deck, and check every slide number against the repo results.
+- **AI contribution:** Edited slides 9, 10, 13 and 23 in Canva (removed E1a, renamed E1b to E1, rebuilt slide 13 layout, added the "E1 audit vs. D2" row); cross-checked slide numbers against summary.csv, ablation_e1_e2.json, cost.json, m4_conf_stats.json, error_taxonomy.json, per_image.csv and the EDA tables, and listed mismatches per slide.
+- **Student verification:** Reviewed the Canva previews before saving and re-checked the per-slide report after pulling the teammate's updated results.
+- **Affected files/sections:** Canva deck A3_report (slides 9, 10, 13, 23)
+- **Responsible member:** Dang Thanh Phu
+
+### Entry A3-12
+
+- **Tool:** Claude Code (Anthropic, Claude Opus 5.5)
+- **Used by:** Dang Thanh Phu
+- **Task:** A3 M2 — Short live demo for the presentation
+- **Prompt summary:** Asked for a self-contained demo folder that runs the four trained models on a few test frames.
+- **AI contribution:** Wrote demo/demo.py (loads M1–M4 bs=8 checkpoints, runs them on 3 test frames with the training preprocessing, prints live vs. reported RMSE, saves depth/error figures, optional LiDAR thinning) and demo/run_demo.ps1; copied the 3 frames and their reference rows into demo/data/.
+- **Student verification:** Ran demo.py locally on CPU and confirmed the live per-frame RMSE matches results/a3_error/per_image.csv within 0.01 m; checked the output figures.
+- **Affected files/sections:** demo/demo.py, demo/run_demo.ps1, demo/data/ (rgb, lidar, gt, reference.csv), demo/outputs/
+- **Responsible member:** Dang Thanh Phu
+
+### Entry A3-13
+
+- **Tool:** Claude Code (Anthropic, Claude Opus 5.5)
+- **Used by:** Dang Thanh Phu
+- **Task:** A3 M3 Final — EDA and error analysis
+- **Prompt summary:** Asked for coding help on the EDA and error-analysis notebooks.
+- **AI contribution:** Coding assistance for notebook cells; the student defined what to analyse (sections 3.7–3.9), ran the notebooks and chose what goes in the report.
+- **Student verification:** Ran both notebooks; checked split sizes and that test RMSE matches summary.csv.
+- **Affected files/sections:** src/colab/eda.ipynb, src/qualitative_support_conflict_error.ipynb; report 1.3–1.5, 3.7–3.9
+- **Responsible member:** Dang Thanh Phu
+
+### Entry A3-14
+
+- **Tool:** Claude Code (Anthropic, Claude Opus 5.5)
+- **Used by:** Dang Thanh Phu
+- **Task:** A3 M3 Final — LaTeX syntax for report 3.7–3.11
+- **Prompt summary:** Asked for LaTeX syntax for figures, tables and references.
+- **AI contribution:** LaTeX syntax help and fixing figures not showing in Prism.
+- **Student verification:** Compiled in Prism and checked all figures and references render.
+- **Affected files/sections:** Report 3.7–3.11
+- **Responsible member:** Dang Thanh Phu
