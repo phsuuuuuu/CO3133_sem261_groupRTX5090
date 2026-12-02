@@ -30,3 +30,4 @@ env/
 # OS / editor noise
 .DS_Store
 Thumbs.db
+kitti_samples/

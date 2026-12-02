@@ -1,0 +1,266 @@
+{
+  "ckpts": {
+    "m1": "checkpoints/m1_batch_8/best.pt",
+    "m2": "checkpoints/m2_lidar_base_352x1216_s42/best.pt",
+    "m3": "checkpoints/m3_split_batch_8/best.pt",
+    "m4": "checkpoints/m4_conf_bs8_352x1216_s666/best.pt"
+  },
+  "best": "m4",
+  "data": "kitti_samples\\test",
+  "num_images": 1000,
+  "rules": {
+    "conflict_m": 1.0,
+    "far_m": 40.0,
+    "near_px": 4,
+    "group_order": [
+      "conflict",
+      "no_lidar",
+      "far",
+      "other"
+    ]
+  },
+  "overall_rmse": {
+    "m1": 3.966832184449859,
+    "m2": 1.982359965916214,
+    "m3": 1.9527455427252902,
+    "m4": 1.8650245705099482
+  },
+  "support_conflict": {
+    "support_pixels": 10397023,
+    "conflict_pixels": 223131,
+    "table1": {
+      "M1 RGB-only": {
+        "RMSE on support pixels (m)": 4.061205631739334,
+        "RMSE on conflict pixels (m)": 5.472972989592171,
+        "follows wrong LiDAR (% of conflict px)": 30.015551402539316
+      },
+      "M2 LiDAR-only": {
+        "RMSE on support pixels (m)": 1.6955860858710146,
+        "RMSE on conflict pixels (m)": 3.848136102824797,
+        "follows wrong LiDAR (% of conflict px)": 31.29282797997589
+      },
+      "M3 split-stem": {
+        "RMSE on support pixels (m)": 1.6702754115033156,
+        "RMSE on conflict pixels (m)": 3.753855618272166,
+        "follows wrong LiDAR (% of conflict px)": 29.452205206806763
+      },
+      "M4 confidence": {
+        "RMSE on support pixels (m)": 1.5013460020506313,
+        "RMSE on conflict pixels (m)": 3.4290693992586876,
+        "follows wrong LiDAR (% of conflict px)": 37.712823408670246
+      }
+    }
+  },
+  "taxonomy": {
+    "conflict": {
+      "% of GT pixels": 0.3051226155847231,
+      "% of M4 error": 1.031472925786467,
+      "M1 RMSE (m)": 5.472972989592171,
+      "M2 RMSE (m)": 3.848136102824797,
+      "M3 RMSE (m)": 3.753855618272166,
+      "M4 RMSE (m)": 3.4290693992586876
+    },
+    "no_lidar": {
+      "% of GT pixels": 0.6945409073198003,
+      "% of M4 error": 7.6262576208921455,
+      "M1 RMSE (m)": 8.829477505585581,
+      "M2 RMSE (m)": 5.494898688851448,
+      "M3 RMSE (m)": 6.19353725608558,
+      "M4 RMSE (m)": 6.180041314402363
+    },
+    "far": {
+      "% of GT pixels": 5.231304004225122,
+      "% of M4 error": 19.128847103079544,
+      "M1 RMSE (m)": 12.84748334232189,
+      "M2 RMSE (m)": 3.572123299509802,
+      "M3 RMSE (m)": 3.5576152075747487,
+      "M4 RMSE (m)": 3.5663501119173775
+    },
+    "other": {
+      "% of GT pixels": 93.76903247287035,
+      "% of M4 error": 72.21342235024184,
+      "M1 RMSE (m)": 2.626411806121999,
+      "M2 RMSE (m)": 1.7908599844035156,
+      "M3 RMSE (m)": 1.7408382456195446,
+      "M4 RMSE (m)": 1.6366801069943024
+    }
+  },
+  "examples": {
+    "conflict": [
+      "2011_09_26_drive_0036_0000000266_image_03.png",
+      "2011_09_26_drive_0036_0000000104_image_03.png",
+      "2011_09_26_drive_0036_0000000254_image_03.png"
+    ],
+    "no_lidar": [
+      "2011_09_26_drive_0023_0000000017_image_03.png",
+      "2011_09_26_drive_0023_0000000020_image_02.png",
+      "2011_09_26_drive_0036_0000000164_image_03.png"
+    ],
+    "far": [
+      "2011_09_26_drive_0013_0000000041_image_03.png",
+      "2011_09_26_drive_0036_0000000386_image_02.png",
+      "2011_09_26_drive_0005_0000000023_image_03.png"
+    ],
+    "other": [
+      "2011_10_03_drive_0047_0000000266_image_03.png",
+      "2011_10_03_drive_0047_0000000338_image_03.png",
+      "2011_09_26_drive_0095_0000000029_image_03.png"
+    ]
+  },
+  "by_camera": {
+    "image_02": {
+      "test images": 500,
+      "M1 RMSE (m)": 3.868539686998639,
+      "M2 RMSE (m)": 1.2150352652249308,
+      "M3 RMSE (m)": 1.2122370778620384,
+      "M4 RMSE (m)": 1.1906286272402964
+    },
+    "image_03": {
+      "test images": 500,
+      "M1 RMSE (m)": 4.067839497236788,
+      "M2 RMSE (m)": 2.5524662429463225,
+      "M3 RMSE (m)": 2.506572258791328,
+      "M4 RMSE (m)": 2.376934450816797
+    }
+  },
+  "by_drive": {
+    "2011_09_26_drive_0023": {
+      "test images": 155,
+      "M1 RMSE (m)": 4.064952716319114,
+      "M2 RMSE (m)": 2.2118545136846786,
+      "M3 RMSE (m)": 2.3922810546410957,
+      "M4 RMSE (m)": 2.378380962661874
+    },
+    "2011_09_28_drive_0037": {
+      "test images": 20,
+      "M1 RMSE (m)": 6.713062110742892,
+      "M2 RMSE (m)": 2.4177600336405254,
+      "M3 RMSE (m)": 2.5713872803547195,
+      "M4 RMSE (m)": 2.292690548265288
+    },
+    "2011_09_26_drive_0013": {
+      "test images": 45,
+      "M1 RMSE (m)": 3.9939866595967164,
+      "M2 RMSE (m)": 2.1485451617437934,
+      "M3 RMSE (m)": 2.291627307529422,
+      "M4 RMSE (m)": 2.144276956786065
+    },
+    "2011_09_26_drive_0005": {
+      "test images": 48,
+      "M1 RMSE (m)": 4.9534303720919075,
+      "M2 RMSE (m)": 2.296371158013772,
+      "M3 RMSE (m)": 2.1872043798557974,
+      "M4 RMSE (m)": 2.010810126288665
+    },
+    "2011_10_03_drive_0047": {
+      "test images": 251,
+      "M1 RMSE (m)": 3.9817111690598916,
+      "M2 RMSE (m)": 1.8979521812348294,
+      "M3 RMSE (m)": 1.8763323988018676,
+      "M4 RMSE (m)": 1.8524121635083077
+    },
+    "2011_09_26_drive_0079": {
+      "test images": 26,
+      "M1 RMSE (m)": 4.00205525845166,
+      "M2 RMSE (m)": 2.1622785334093946,
+      "M3 RMSE (m)": 2.206598293031717,
+      "M4 RMSE (m)": 1.8444138979077926
+    },
+    "2011_09_26_drive_0036": {
+      "test images": 203,
+      "M1 RMSE (m)": 4.062388470527843,
+      "M2 RMSE (m)": 1.8814846854290868,
+      "M3 RMSE (m)": 1.6940500946557824,
+      "M4 RMSE (m)": 1.8018118165433565
+    },
+    "2011_09_26_drive_0095": {
+      "test images": 86,
+      "M1 RMSE (m)": 3.017193610902152,
+      "M2 RMSE (m)": 2.0557009124860257,
+      "M3 RMSE (m)": 2.218732896187167,
+      "M4 RMSE (m)": 1.7465729592846988
+    },
+    "2011_09_30_drive_0016": {
+      "test images": 80,
+      "M1 RMSE (m)": 3.857543970096206,
+      "M2 RMSE (m)": 1.9862694336479512,
+      "M3 RMSE (m)": 1.5736919855395177,
+      "M4 RMSE (m)": 1.4136041483291395
+    },
+    "2011_09_26_drive_0020": {
+      "test images": 17,
+      "M1 RMSE (m)": 2.738951821351543,
+      "M2 RMSE (m)": 1.4778521167696554,
+      "M3 RMSE (m)": 1.5352603077363256,
+      "M4 RMSE (m)": 1.3365346632491721
+    },
+    "2011_09_26_drive_0113": {
+      "test images": 26,
+      "M1 RMSE (m)": 3.6078414674699846,
+      "M2 RMSE (m)": 1.5017742313338247,
+      "M3 RMSE (m)": 1.534005428356229,
+      "M4 RMSE (m)": 1.2759624417803799
+    },
+    "2011_09_26_drive_0002": {
+      "test images": 23,
+      "M1 RMSE (m)": 2.411599467036883,
+      "M2 RMSE (m)": 1.4966447433954035,
+      "M3 RMSE (m)": 1.3901656919458496,
+      "M4 RMSE (m)": 1.2098911361046434
+    },
+    "2011_09_29_drive_0026": {
+      "test images": 20,
+      "M1 RMSE (m)": 3.8530827708265045,
+      "M2 RMSE (m)": 1.8824248673090531,
+      "M3 RMSE (m)": 1.798511176246397,
+      "M4 RMSE (m)": 1.1702707896672662
+    }
+  },
+  "qualitative": {
+    "good": {
+      "rule": "4 lowest M4 RMSE",
+      "images": [
+        "2011_10_03_drive_0047_0000000641_image_02.png",
+        "2011_10_03_drive_0047_0000000677_image_02.png",
+        "2011_09_26_drive_0005_0000000122_image_02.png",
+        "2011_09_26_drive_0095_0000000110_image_02.png"
+      ]
+    },
+    "hard": {
+      "rule": "top quartile of far + no-LiDAR pixel share AND M4 RMSE <= median; 4 highest share",
+      "images": [
+        "2011_09_26_drive_0036_0000000293_image_02.png",
+        "2011_09_26_drive_0036_0000000299_image_02.png",
+        "2011_09_26_drive_0036_0000000287_image_02.png",
+        "2011_09_26_drive_0036_0000000305_image_02.png"
+      ]
+    },
+    "fail": {
+      "rule": "4 highest M4 RMSE",
+      "images": [
+        "2011_09_26_drive_0095_0000000029_image_03.png",
+        "2011_10_03_drive_0047_0000000338_image_03.png",
+        "2011_10_03_drive_0047_0000000266_image_03.png",
+        "2011_09_26_drive_0095_0000000233_image_03.png"
+      ]
+    },
+    "support": {
+      "rule": "4 largest RMSE gain M1 - M4",
+      "images": [
+        "2011_09_28_drive_0037_0000000068_image_03.png",
+        "2011_09_28_drive_0037_0000000059_image_02.png",
+        "2011_09_28_drive_0037_0000000071_image_02.png",
+        "2011_09_28_drive_0037_0000000056_image_03.png"
+      ]
+    },
+    "conflict": {
+      "rule": "4 images with most conflict pixels",
+      "images": [
+        "2011_09_26_drive_0036_0000000608_image_03.png",
+        "2011_09_30_drive_0016_0000000143_image_03.png",
+        "2011_09_26_drive_0036_0000000440_image_03.png",
+        "2011_09_26_drive_0036_0000000572_image_03.png"
+      ]
+    }
+  }
+}
