@@ -10,6 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import torch
 import torchvision
+import yaml
 from thop import profile
 
 from src.models import m1_rgb, m2_lidar, m3_early, m4_conf
@@ -36,14 +37,15 @@ class TrainingTimer:
 
 
 MODELS = [
-    ("m1_rgb", "M1 RGB", m1_rgb.build_model, "checkpoints/m1_rmse_loss_batch_40", "results/m1_rmse/metrics_test.json"),
+    ("m1_rgb", "M1 RGB", m1_rgb.build_model, "checkpoints/m1_batch_8", "results/m1_batch_8/metrics_test.json"),
     ("m2_lidar", "M2 LiDAR", m2_lidar.build_model, "checkpoints/m2_lidar_base_352x1216_s42", "results/m2_lidar_base_352x1216_s42/metrics_test.json"),
-    ("m3_split", "M3 Split", m3_early.build_m3_split, "checkpoints/m3_split_steam_batch_40", "results/m3_split_batch_40/metrics_test.json"),
-    ("m4_conf", "M4 Conf", m4_conf.build_model, "checkpoints/m4_conf_eff40_352x1216_s666", "results/m4_conf_eff40_352x1216_s666/metrics_test.json"),
+    ("m3_split", "M3 Split", m3_early.build_m3_split, "checkpoints/m3_split_batch_8", "results/m3_split_batch_8/metrics_test.json"),
+    ("m4_conf", "M4 Conf", m4_conf.build_model, "checkpoints/m4_conf_bs8_352x1216_s666", "results/m4_conf_bs8_352x1216_s666/metrics_test.json"),
 ]
 
 
-def _read_log(log_path):
+def _read_log(ckpt_dir):
+    log_path = ckpt_dir / "log.csv"
     if not log_path.exists():
         return {}
     with log_path.open(encoding="utf-8") as f:
@@ -52,10 +54,21 @@ def _read_log(log_path):
         return {}
     times = [float(r["time"]) for r in rows]
     mems = [float(r["peak_mem"]) for r in rows if "peak_mem" in r]
+    train_gpu = rows[0].get("gpu", "").strip()
+    if not train_gpu:
+        cfg_path = ckpt_dir / "config.yaml"
+        if cfg_path.exists():
+            cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+            if str(cfg.get("data", {}).get("data_dir", "")).startswith("/content/"):
+                train_gpu = "NVIDIA A100-SXM4-80GB"
+    best_row = min(rows, key=lambda r: float(r["val_rmse"]))
     return {
-        "train_gpu": rows[0].get("gpu", ""),
+        "train_gpu": train_gpu,
         "epochs_run": len(rows),
+        "best_epoch": int(best_row["epoch"]) + 1,
+        "best_val_rmse": float(best_row["val_rmse"]),
         "epoch_time_mean_s": sum(times) / len(times),
+        "total_train_time_s": sum(times),
         "peak_vram_gb": max(mems) if mems else None,
     }
 
@@ -75,20 +88,35 @@ def _bench_latency(model, rgb, lidar, device, warmup=20, iters=100):
 
 
 def _plot_tradeoff(models_res, out_path):
-    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2))
-    for key, m in models_res.items():
-        if m["test_rmse"] is None: continue
-        axes[0].scatter(m["latency_ms"], m["test_rmse"], s=80)
-        axes[0].annotate(m["label"], (m["latency_ms"], m["test_rmse"]), xytext=(5, 4), textcoords="offset points", fontsize=8)
-        p_m = m["total_params"] / 1e6
-        axes[1].scatter(p_m, m["test_rmse"], s=80)
-        axes[1].annotate(m["label"], (p_m, m["test_rmse"]), xytext=(5, 4), textcoords="offset points", fontsize=8)
+    colors = {"m1_rgb": "#1f77b4", "m2_lidar": "#ff7f0e", "m3_split": "#2ca02c", "m4_conf": "#d62728"}
+    offsets_lat = {"m1_rgb": (7, -3), "m2_lidar": (7, 5), "m3_split": (7, -11), "m4_conf": (-62, 6)}
+    offsets_par = {"m1_rgb": (7, -3), "m2_lidar": (7, 6), "m3_split": (7, -11), "m4_conf": (-62, 6)}
 
-    for ax, xlabel, title in zip(axes, ["Latency batch=1 (ms)", "Total Params (M)"], ["Test RMSE vs. Inference Latency", "Test RMSE vs. Parameters"]):
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4))
+    for key, m in models_res.items():
+        if m["test_rmse"] is None:
+            continue
+        c = colors.get(key)
+        p_m = m["total_params"] / 1e6
+        lbl = f"{m['label']}\n({m['test_rmse']:.2f} m)"
+        axes[0].scatter(m["latency_ms"], m["test_rmse"], s=95, color=c, zorder=3)
+        axes[0].annotate(lbl, (m["latency_ms"], m["test_rmse"]), xytext=offsets_lat.get(key, (6, 4)),
+                         textcoords="offset points", fontsize=8.5, color=c, fontweight="bold")
+        axes[1].scatter(p_m, m["test_rmse"], s=95, color=c, zorder=3)
+        axes[1].annotate(lbl, (p_m, m["test_rmse"]), xytext=offsets_par.get(key, (6, 4)),
+                         textcoords="offset points", fontsize=8.5, color=c, fontweight="bold")
+
+    for ax, xlabel, title in zip(
+        axes,
+        ["Inference Latency, batch=1 (ms)", "Total Parameters (M)"],
+        ["Test RMSE vs. Inference Latency (bs=8 models)", "Test RMSE vs. Parameters (bs=8 models)"],
+    ):
         ax.set_xlabel(xlabel)
         ax.set_ylabel("Test RMSE (m)")
         ax.set_title(title)
+        ax.margins(x=0.14, y=0.14)
         ax.grid(alpha=0.3)
+
     fig.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=180)
@@ -122,7 +150,7 @@ def main():
 
         ckpt_file = Path(ckpt_dir) / "best.pt"
         ckpt_mb = ckpt_file.stat().st_size / (1024 ** 2) if ckpt_file.exists() else None
-        log_info = _read_log(Path(ckpt_dir) / "log.csv")
+        log_info = _read_log(Path(ckpt_dir))
         test_rmse = json.loads(Path(res_path).read_text(encoding="utf-8"))["rmse"] if Path(res_path).exists() else None
 
         out["models"][key] = {
@@ -137,7 +165,7 @@ def main():
             "test_rmse": test_rmse,
             **log_info,
         }
-        print(f"{label}: {total/1e6:.2f}M params | {macs/1e9:.2f} GMACs | {lat_ms:.2f} ms ({fps:.1f} FPS)")
+        print(f"{label}: {total/1e6:.2f}M params | {macs/1e9:.2f} GMACs | {lat_ms:.2f} ms ({fps:.1f} FPS) | Test RMSE={test_rmse:.4f}")
         del model
         if device.type == "cuda": torch.cuda.empty_cache()
 

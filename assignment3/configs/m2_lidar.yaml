@@ -1,3 +1,5 @@
+# Model 2: Sparse LiDAR-only unimodal baseline (batch_size=8, seed=666)
+# Note: run_id preserves the original checkpoint folder name; actual training seed is 666.
 run_id: base_352x1216_s42
 seed: 666
 
@@ -13,8 +15,8 @@ data:
   cache_npy: false
 
 augmentation:
-  horizontal_flip: true
-  color_jitter: true
+  horizontal_flip: false
+  color_jitter: false
 
 model:
   name: m2_lidar
@@ -25,18 +27,16 @@ model:
   num_out: 1
 
 loss:
-  name: masked_l2
-  lambda_d1: 0.5
-  lambda_d2: 0.5
+  name: masked_rmse
 
 train:
   epochs: 20
+  grad_accum: 1
   optimizer: adamw
   lr: 0.0002
   encoder_lr_scale: 0.1
   weight_decay: 0.0001
   scheduler: cosine
-  warmup_epochs: 1
   amp: true
   early_stopping_patience: 5
   save_best_by: val_rmse

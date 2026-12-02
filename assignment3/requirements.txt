@@ -12,6 +12,7 @@ scipy==1.17.0
 pandas==2.3.3
 opencv-python==4.12.0.88
 pytest==9.1.1
+ultralytics-thop==2.2.5  # provides thop.profile for src/cost.py
 # run notebooks locally (src/qualitative_support_conflict_error.ipynb)
 ipykernel==7.2.0
 nbformat==5.10.4

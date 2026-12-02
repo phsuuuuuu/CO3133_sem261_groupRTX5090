@@ -115,19 +115,23 @@ def evaluate_one(ckpt_path, cfg_path, split, device, save_preds=0, data_dir=None
     }
     (out_dir / f"metrics_{split}.json").write_text(json.dumps({**summary, "per_range": pr}, indent=2), encoding="utf-8")
 
-    with (out_dir / "per_range.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["range", "rmse", "mae", "n_valid"])
-        w.writeheader()
-        for k, v in [*pr.items(), ("all", summary)]:
-            w.writerow({"range": k, "rmse": v["rmse"], "mae": v["mae"], "n_valid": v["n_valid"]})
+    for pr_name in ([f"per_range_{split}.csv", "per_range.csv"] if split == "test" else [f"per_range_{split}.csv"]):
+        with (out_dir / pr_name).open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=["range", "rmse", "mae", "n_valid"])
+            w.writeheader()
+            for k, v in [*pr.items(), ("all", summary)]:
+                w.writerow({"range": k, "rmse": v["rmse"], "mae": v["mae"], "n_valid": v["n_valid"]})
 
     sum_path = res_root / "summary.csv"
-    write_hdr = not sum_path.exists() or sum_path.stat().st_size == 0
-    with sum_path.open("a", newline="", encoding="utf-8") as f:
+    rows = []
+    if sum_path.exists() and sum_path.stat().st_size > 0:
+        with sum_path.open("r", newline="", encoding="utf-8") as f:
+            rows = [r for r in csv.DictReader(f) if not (r.get("run_id") == summary["run_id"] and r.get("split") == summary["split"])]
+    rows.append(summary)
+    with sum_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(summary.keys()))
-        if write_hdr:
-            w.writeheader()
-        w.writerow(summary)
+        w.writeheader()
+        w.writerows(rows)
 
     print(f"[{run_id} | {split}] RMSE={res['rmse']:.4f} MAE={res['mae']:.4f} ({summary['ms_per_img']:.2f} ms/img, {summary['fps']:.1f} FPS)")
 

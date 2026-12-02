@@ -95,6 +95,6 @@ if __name__ == '__main__':
     root = Path(__file__).resolve().parent.parent / 'kitti_samples'
     kitti = KittiDepthDataset(root / 'test', root, 'test', Transform(), batch_size=2)
     print('samples:', len(kitti))
-    for batch in kitti.get_data():
+    for batch in kitti.get_batch():
         print('batch:', batch['rgb'].shape, batch['lidar'].shape, batch['gt'].shape)
     print('end')

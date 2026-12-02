@@ -1,0 +1,45 @@
+# Model 1: RGB-only unimodal baseline (batch_size=8, seed=666)
+run_id: batch_8
+seed: 666
+
+data:
+  data_dir: data/processed
+  splits_dir: splits
+  height: 352
+  width: 1216
+  max_depth: 80.0
+  batch_size: 8
+  num_workers: 4
+  pin_memory: true
+  cache_npy: false
+
+augmentation:
+  horizontal_flip: false
+  color_jitter: false
+
+model:
+  name: m1_rgb
+  encoder: resnet34
+  pretrained: true
+  skip_channels: [64, 64, 128, 256, 512]
+  num_out: 1
+
+loss:
+  name: masked_rmse
+
+train:
+  epochs: 20
+  grad_accum: 1
+  optimizer: adamw
+  lr: 0.0002
+  encoder_lr_scale: 0.1
+  weight_decay: 0.0001
+  scheduler: cosine
+  amp: true
+  early_stopping_patience: 5
+  save_best_by: val_rmse
+  max_batches: 0
+
+output:
+  checkpoints_dir: checkpoints
+  results_dir: results

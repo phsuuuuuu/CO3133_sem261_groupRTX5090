@@ -1,0 +1,95 @@
+{
+  "ckpt": "checkpoints\\m4_conf_bs8_352x1216_s666\\best.pt",
+  "num_test_images": 1000,
+  "weight_stats": {
+    "all_pixels": {
+      "n_pixels": 428032000,
+      "mean_w1_color": 0.08607466542440513,
+      "mean_w2_depth": 0.9139253345755949
+    },
+    "valid_gt": {
+      "n_pixels": 73128306,
+      "mean_w1_color": 0.09713607106521435,
+      "mean_w2_depth": 0.9028639289347856
+    },
+    "lidar_present": {
+      "n_pixels": 18743461,
+      "mean_w1_color": 0.0942908595917782,
+      "mean_w2_depth": 0.9057091404082218
+    },
+    "no_lidar_gt": {
+      "n_pixels": 62508152,
+      "mean_w1_color": 0.0976894803095339,
+      "mean_w2_depth": 0.9023105196904662
+    },
+    "support_px": {
+      "n_pixels": 10397023,
+      "mean_w1_color": 0.09406206099158695,
+      "mean_w2_depth": 0.905937939008413
+    },
+    "conflict_px": {
+      "n_pixels": 223131,
+      "mean_w1_color": 0.08534014972575275,
+      "mean_w2_depth": 0.9146598502742472
+    },
+    "range_0_20": {
+      "n_pixels": 57604748,
+      "mean_w1_color": 0.10558883181758714,
+      "mean_w2_depth": 0.8944111681824128
+    },
+    "range_20_40": {
+      "n_pixels": 11564254,
+      "mean_w1_color": 0.0761765178231658,
+      "mean_w2_depth": 0.9238234821768342
+    },
+    "range_40_80": {
+      "n_pixels": 3940307,
+      "mean_w1_color": 0.03550333945731372,
+      "mean_w2_depth": 0.9644966605426862
+    },
+    "camera_image_02": {
+      "n_pixels": 37521239,
+      "mean_w1_color": 0.09703134245283908,
+      "mean_w2_depth": 0.9029686575471609
+    },
+    "camera_image_03": {
+      "n_pixels": 35607067,
+      "mean_w1_color": 0.09724642969978194,
+      "mean_w2_depth": 0.9027535703002181
+    }
+  },
+  "visualized_examples": [
+    {
+      "group": "Mutual support #1",
+      "image": "2011_09_26_drive_0113_0000000065_image_03.png",
+      "rmse_m1": 4.746825550129578,
+      "rmse_m2": 4.816686888536544,
+      "rmse_m3": 3.290810991925469,
+      "rmse_m4": 1.2322696464839193
+    },
+    {
+      "group": "Mutual support #2",
+      "image": "2011_09_26_drive_0005_0000000101_image_03.png",
+      "rmse_m1": 4.4358528159331705,
+      "rmse_m2": 4.6232331732126974,
+      "rmse_m3": 3.3352088294614983,
+      "rmse_m4": 1.7252511171673865
+    },
+    {
+      "group": "Top conflict",
+      "image": "2011_09_26_drive_0036_0000000608_image_03.png",
+      "rmse_m1": 3.3898845989580066,
+      "rmse_m2": 2.0958830273153053,
+      "rmse_m3": 1.6541309773903081,
+      "rmse_m4": 1.8839635065036917
+    },
+    {
+      "group": "Hard (far / no-LiDAR)",
+      "image": "2011_09_26_drive_0036_0000000293_image_02.png",
+      "rmse_m1": 4.671753554403039,
+      "rmse_m2": 1.4189220049903828,
+      "rmse_m3": 1.4560662256495618,
+      "rmse_m4": 1.392114431240157
+    }
+  ]
+}
