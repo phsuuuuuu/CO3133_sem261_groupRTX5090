@@ -475,3 +475,80 @@
 - **Student verification:** Compiled in Prism and checked all figures and references render.
 - **Affected files/sections:** Report 3.7–3.11
 - **Responsible member:** Dang Thanh Phu
+
+### Entry A3-15
+
+- **Tool:** Gemini 4 Hydrogen
+- **Used by:** Cao Duc Thanh
+- **Task:** A3 M3 — Write loss_and_metric.py
+- **Prompt summary:** Asked to instruct me how to write m4_loss and masked RMSE in loss_and_metric.py, and then explain the whole file for me
+- **AI contribution:** Instruct me how to add m4_loss and explain how it combines the main depth loss and branch losses D1, D2
+- **Student verification:** Read the instruction and try to write the file myself, then run training on RTX 5070 Ti
+- **Affected files/sections:** loss_and_metric.py
+- **Responsible member:** Cao Duc Thanh
+
+### Entry A3-16
+
+- **Tool:** Gemini 4 Hydrogen
+- **Used by:** Cao Duc Thanh
+- **Task:** A3 M3 — Update train.py
+- **Prompt summary:** Asked to instruct me how to update train.py for m3_split and m4_conf, group enc1+enc2 and dec1+dec2 in build_optimizer, and add grad_accum
+- **AI contribution:** Explain how to group the two encoders and decoders for the optimizer and how to add grad_accum in train.py
+- **Student verification:** Edit train.py myself following the instruction and run M4 training successfully on local GPU
+- **Affected files/sections:** train.py
+- **Responsible member:** Cao Duc Thanh
+
+### Entry A3-17
+
+- **Tool:** Gemini 4 Hydrogen
+- **Used by:** Cao Duc Thanh
+- **Task:** A3 M3 — Add m4_conf.yaml
+- **Prompt summary:** Asked how to write m4_conf.yaml for Model 4 with batch size 8 and seed 666 matching base.yaml
+- **AI contribution:** Give the example config fields for m4_conf.yaml
+- **Student verification:** Write m4_conf.yaml, check the settings with the other models, and run train.py with it
+- **Affected files/sections:** m4_conf.yaml
+- **Responsible member:** Cao Duc Thanh
+
+### Entry A3-18
+
+- **Tool:** Gemini 4 Hydrogen
+- **Used by:** Cao Duc Thanh
+- **Task:** A3 M3 — Write ablation.py
+- **Prompt summary:** Asked to help write ablation.py for E1 confidence fusion and E2 LiDAR sparsity tests, and plot a3_ablation_e2.png
+- **AI contribution:** Give the script logic for running E1 and E2 evaluation without retraining and plotting a3_ablation_e2.png
+- **Student verification:** Adapt and run ablation.py on RTX 5070 Ti, then check all numbers in ablation_e1_e2.json and the plot a3_ablation_e2.png
+- **Affected files/sections:** ablation.py, ablation_e1_e2.json, a3_ablation_e2.png
+- **Responsible member:** Cao Duc Thanh
+
+### Entry A3-19
+
+- **Tool:** Gemini 4 Hydrogen
+- **Used by:** Cao Duc Thanh
+- **Task:** A3 M3 — Writing report
+- **Prompt summary:** Asked to help organize ideas, suggest content covering the handbook requirements for my sections, and check the report.
+- **AI contribution:** Organized ideas, suggested content, and reviewed the draft.
+- **Student verification:** Wrote the report based on the suggestions, then checked all numbers against summary.csv, ablation_e1_e2.json, and cost.json.
+- **Affected files/sections:** Assignment 3 Report
+- **Responsible member:** Cao Duc Thanh
+
+### Entry A3-20
+
+- **Tool:** Gemini 4 Hydrogen
+- **Used by:** Cao Duc Thanh
+- **Task:** A3 M3 — Creating slides
+- **Prompt summary:** Asked to create slides based on our work for the video presentation, similar to A2_report.pptx.
+- **AI contribution:** Provided the slides for our presentation.
+- **Student verification:** Read the slides and checked every detail and number on each slide.
+- **Affected files/sections:** Video and slide of Assignment 3
+- **Responsible member:** Cao Duc Thanh
+
+### Entry A3-21
+
+- **Tool:** Gemini 4 Hydrogen
+- **Used by:** Cao Duc Thanh
+- **Task:** A3 M3 — Creating M3 GitHub page
+- **Prompt summary:** Asked to make the Assignment 3 M3 page (m3.html) and update assignment3.html like Assignment 2 with report, slides, and YouTube links.
+- **AI contribution:** Created m3.html and updated assignment3.html with the new links.
+- **Student verification:** Opened the files and checked all report, slides, and YouTube links in assignment3.html and m3.html.
+- **Affected files/sections:** m3.html, assignment3.html, Assignment3_M3_RTX5090.pdf, Assignment3_Slides_RTX5090.pdf
+- **Responsible member:** Cao Duc Thanh
